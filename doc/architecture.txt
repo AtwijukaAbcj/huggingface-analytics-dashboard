@@ -1,1 +1,0 @@
-Streamlit UI -> Natural Language Query -> LangChain/LangGraph Agent -> gpt-4o-mini -> Python Code -> PythonREPLTool -> Postgres/Polars/Pandas -> Text/Table/Chart Output

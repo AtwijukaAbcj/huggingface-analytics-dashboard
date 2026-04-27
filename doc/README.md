@@ -83,6 +83,3 @@ The Streamlit app includes:
 9. StatsModels forecast for pull requests
 10. StatsModels forecast for commits
 
-## Demo Video
-
-Add the Panopto demo link in `doc/demo_video_link.txt`.

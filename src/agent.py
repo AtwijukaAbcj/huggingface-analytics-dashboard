@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
 from langchain_openai import ChatOpenAI
 from langchain_experimental.tools.python.tool import PythonREPLTool
 from langchain_core.prompts import ChatPromptTemplate
@@ -41,9 +43,6 @@ def llm_to_python(user_query: str) -> str:
 def run_agent_query(user_query: str):
     code = llm_to_python(user_query)
     repl = PythonREPLTool()
-    # Inject engine creation directly into the REPL prelude so generated code
-    # can reference `engine` without receiving it as a Python object (PythonREPLTool
-    # runs in an isolated namespace and does not accept a `globals` argument).
     prelude = f"""
 import pandas as pd
 import plotly.express as px
@@ -53,6 +52,27 @@ engine = create_engine({DATABASE_URL!r})
     full_code = prelude + "\n" + code + "\nprint(result)"
     output = repl.run(full_code)
     return code, output
+
+
+def run_agent_chart(description: str):
+    """Generate and return a Plotly figure from a natural language chart description.
+    Executes LLM-generated code locally (demo/local use only).
+    """
+    engine = get_engine()
+    code = llm_to_python(
+        description + " Create a Plotly figure named `fig`. Set result to a one-line description."
+    )
+    local_ns: dict = {
+        "engine": engine,
+        "pd": pd,
+        "px": px,
+        "go": go,
+        "text": text,
+    }
+    exec(compile(code, "<string>", "exec"), local_ns)  # nosec — local demo app only
+    fig = local_ns.get("fig")
+    result = local_ns.get("result", "Chart generated.")
+    return code, fig, result
 
 
 def run_sql_direct(sql: str) -> pd.DataFrame:
